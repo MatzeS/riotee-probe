@@ -21,6 +21,39 @@ The impelmentation is refactored to be used as libarary for programatic interact
 Major changes may be merged without major version bumb prior to `1.0.0` release.
 
 
+## Installation
+
+### NixOS Flake
+
+Puzzle this into your flake:
+```nix
+inputs = {
+  riotee-probe.url = "github:MatzeS/riotee-probe/develop";
+};
+```
+```nix
+# Install the CLI tool
+environment.systemPackages = [
+  inputs.riotee-probe.packages.${pkgs.stdenv.hostPlatform.system}.default
+];
+# Install the udev rules
+services.udev.packages = [
+  inputs.riotee-probe.packages.${pkgs.stdenv.hostPlatform.system}.default
+];
+```
+
+### Other systems
+
+`riotee-probe` is not (yet) on crates.io, so install it straight from git:
+```sh
+cargo install --git https://github.com/MatzeS/riotee-probe riotee-probe
+```
+
+For non-root access to the devices, copy `72-riotee.rules` into `/etc/udev/rules.d/` and reload udev:
+```sh
+sudo udevadm control --reload-rules && sudo udevadm trigger
+```
+
 ## AI Disclosure
 
 I developed this with assistance of claude code.
