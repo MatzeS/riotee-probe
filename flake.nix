@@ -20,6 +20,34 @@
         overrides = (builtins.fromTOML (builtins.readFile (self + "/rust-toolchain.toml")));
       in
       {
+
+        packages = {
+          default =
+            let
+              cargoToml = builtins.fromTOML (builtins.readFile ./Cargo.toml);
+            in
+            pkgs.rustPlatform.buildRustPackage {
+              pname = cargoToml.package.name;
+              version = cargoToml.package.version;
+              src = ./.;
+
+              cargoLock = {
+                lockFile = ./Cargo.lock;
+                outputHashes = {
+                  "probe-rs-0.32.0" = "sha256-yMi0mDUjZEvv1w7s2n0ItZitnal9MaQ/j80SBmA1mY8=";
+                };
+              };
+
+              postInstall = "install -Dm644 72-riotee.rules -t $out/lib/udev/rules.d";
+
+              meta = {
+                mainProgram = "riotee-probe";
+                description = "riotee-probe CLI tool to control Riotee devices.";
+                license = with pkgs.lib.licenses; [ mit asl20 ];
+              };
+            };
+        };
+
         devShells.default = pkgs.mkShell rec {
           nativeBuildInputs = [ pkgs.pkg-config ];
           buildInputs = with pkgs; [

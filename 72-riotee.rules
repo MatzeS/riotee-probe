@@ -1,0 +1,8 @@
+# udev rules for Riotee devices
+#
+# Sets the uaccess tag for Riotee Boards and Probes.
+
+# Riotee Board
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="1209", ATTRS{idProduct}=="c8a0", TAG+="uaccess"
+# Riotee Probe
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="1209", ATTRS{idProduct}=="c8a1", TAG+="uaccess"
